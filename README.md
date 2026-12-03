@@ -3,7 +3,7 @@
     <img alt="secura-icon" src="https://github.com/user-attachments/assets/c2217a84-f855-44f9-89e9-5bcb71b76727" width="150" height="150"/>
   </a>
 
-  # Secura — Code Security & Secret Gate
+  # Secura — Autonomous PR Code Intelligence & Code Security 
 
   **Cut Code Review Time. Stop Secret Leaks Before Merge.**
 
@@ -20,57 +20,31 @@
 
 ## Overview
 
-**Secura** ([secura.ink](https://secura.ink)) is an autonomous pull request security co-pilot and pre-merge secret prevention gate built natively for GitHub. Engineered for fast-moving development teams, Secura connects to public and private repositories in under 30 seconds to inspect every pull request diff for exposed credentials, API keys, private cryptographic certificates, and database connection strings—blocking leaks before they ever touch production branches.
-
-Unlike legacy static analysis tools that clone repositories to external servers or slow down CI pipelines by 5–12 minutes, Secura evaluates diffs **ephemerally in-memory in less than 50ms** with **0% source code retention** and **99.4% less false-positive noise**.
-
-### Key Telemetry & Benchmarks
-- **500K+** Pull Requests inspected
-- **100+** Active high-entropy secret & token signatures
-- **< 50ms** In-memory AST scan latency (**< 1.2s** average end-to-end GitHub Check run)
-- **0%** Source code retained on disk or used for model training
+**Secura** is an autonomous security co-pilot and pre-merge GitHub App that inspects pull request diffs in milliseconds for **exposed credentials**, **AST-level SAST vulnerabilities**, and **duplicated business logic**—enforcing automated merge gates with zero false alarms and zero source code retention.
 
 ---
 
-## Deep Code Intelligence: The Secura Context Engine
+## Key Capabilities
 
-Traditional regex-based scanners blindly match string patterns across files, flooding pull requests with false alarms on mock fixtures, comments, and documentation examples. Secura's **Context Engine** pulls dozens of structural and mathematical signals across four layers:
-
-1. **In-Memory AST & Tree-Sitter Parsing:**
-   Secura decomposes git diff chunks into Abstract Syntax Trees across **12+ programming languages**. By understanding syntax nodes, it distinguishes between actual variable assignments, environment lookups (`process.env.STRIPE_SECRET_KEY`), imports, comments, and test fixtures with surgical precision.
-2. **Shannon Entropy Noise Filter:**
-   Cryptographic keys and production tokens exhibit high character randomness. Secura computes character distribution variance (Shannon entropy) alongside pattern matching to separate genuine leaked secrets from low-entropy placeholders (`YOUR_KEY_HERE`, `dummy_mock_token_123`), eliminating **99.4% of spurious alerts**.
-3. **Git Chunk Boundary Inspection:**
-   Instead of scanning entire historical codebases on every commit, Secura isolates exact added/modified hunk boundaries in the PR diff, keeping gate checks fast even on massive monorepos.
-4. **Granular Branch & Gate Policies:**
-   Configure custom gate thresholds per repository—enforcing zero-tolerance merge locks on `main` or `production` branches while keeping feature and staging workflows frictionless.
+- **100+ High-Entropy Secret Signatures:** Combines Shannon entropy scoring with provider-specific validation across payment gateways, cloud infrastructure, LLM APIs, databases, VCS tokens, and private cryptographic keys—while ignoring test mocks and documentation placeholders.
+- **Deep AST SAST Engine:** Deconstructs code into Abstract Syntax Trees (Tree-Sitter) to detect **SQL Injection, Command Injection, SSRF, Path Traversal, Insecure Deserialization, and XSS sinks**, distinguishing genuine injection vectors from safe parameterized inputs.
+- **Token-Based Code Duplication Intelligence:** Uses sliding-window **Rabin-Karp token hashing** to catch duplicated business logic across repository files while stripping boilerplate imports, brackets, and syntax noise.
+- **Automated PR Merge Gates:** Integrates natively with the **GitHub Checks API** (`Success`, `Neutral` Advisory, and `Failure` conclusions) to lock the PR merge button when critical secrets or high-confidence vulnerabilities are detected.
+- **Clean PR Automation & Redaction:** Posts a single updating summary comment alongside inline diff review annotations (up to 50 per run) with actionable remediation steps. Detected secrets are SHA-256 hashed and visually masked (`sk_live_••••••`) so raw tokens never leak in logs or PR threads.
+- **Granular Policy & Confidence Gating:** Configure strict merge blocking on production branches and advisory gating on development branches via `security-policy.yml`, using confidence filters so low-confidence heuristics never stall velocity.
 
 ---
 
-## Automated PR Merge Gate & Live Remediation
+## Comprehensive Secret Coverage
 
-When a pull request is opened or updated, Secura operates directly inside the native GitHub PR interface:
-
-1. **Webhook & TLS 1.3 Ingestion:** GitHub sends the PR diff payload over an encrypted TLS 1.3 channel.
-2. **Ephemeral Inspection:** The Context Engine inspects the diff in RAM and immediately discards the payload once evaluation completes.
-3. **Real-Time Merge Lock:** If a critical secret is detected, `secura-bot` registers a failed **GitHub Check Run**, locks the PR merge button, and leaves an inline review comment pinpointing the exact file, line number, and credential type.
-4. **Actionable Remediation Advice:** Each alert includes tailored step-by-step fix instructions (e.g., revoking the compromised key in the provider dashboard, migrating the value to **GitHub Repository Secrets**, and referencing it via environment variables).
-5. **Zero-Touch Auto-Unblock:** Once the secret is removed and a clean commit is pushed, Secura re-evaluates the diff and automatically transitions the Check Run to **Passing**, unlocking the merge button without manual overrides.
-
----
-
-## Comprehensive Detection Engine (100+ Signatures)
-
-Secura guards repositories across cloud providers, payment processors, AI/LLM platforms, databases, version control systems, and cryptographic key formats:
-
-| Category | Detected Credentials & Sample Patterns |
+| Category | Detected Credentials & Patterns |
 | :--- | :--- |
-| **Payment Gateways** | Stripe live & restricted keys (`sk_live_*`, `rk_live_*`), Square production tokens (`sq0csp-*`), PayPal (`access_token$production`), Braintree authorization keys |
-| **Cloud Infrastructure** | AWS Access Key IDs (`AKIA[0-9A-Z]{16}`) & Secret Keys, Google Cloud Service Account JSONs (`gcp-service-account.json`), Azure connection strings (`AccountKey=*`), DigitalOcean PATs (`dop_v1_*`) |
-| **Model & LLM Services** | OpenAI project API keys (`sk-proj-*`), Anthropic Claude keys (`sk-ant-api03-*`), HuggingFace user tokens (`hf_[a-zA-Z0-9]{34}`), Cohere keys, Replicate tokens (`r8_*`) |
-| **Data Stores & Storage** | PostgreSQL (`postgresql://...`), MongoDB (`mongodb+srv://...`), Redis (`redis-cache://...`), and MySQL (`mysql://...`) connection URIs with embedded credentials |
-| **VCS & Auth Tokens** | GitHub Personal Access Tokens classic & fine-grained (`ghp_*`, `github_pat_*`), GitHub OAuth secrets, GitLab tokens (`glpat-*`), npm publish tokens (`npm_*`), Slack webhooks |
-| **Cryptographic Keys** | Private RSA (`BEGIN RSA PRIVATE KEY`), OpenSSH (`BEGIN OPENSSH PRIVATE`), PGP (`BEGIN PGP PRIVATE`), EC (`BEGIN EC PRIVATE`), and SSL/TLS certificates |
+| **Payment Gateways** | Stripe live secrets (`sk_live_*`), Square production tokens (`sq0csp-*`), PayPal credentials, Braintree keys, live billing hooks |
+| **Cloud Infrastructure** | AWS Access Key IDs (`AKIA[0-9A-Z]{16}`) & secret keys, GCP Service Account JSONs, Azure connection strings, DigitalOcean PATs (`dop_v1_*`) |
+| **Model & LLM Services** | OpenAI project API tokens (`sk-proj-*`), Anthropic Claude keys (`sk-ant-api03-*`), HuggingFace tokens (`hf_*`), Cohere & Replicate API tokens (`r8_*`) |
+| **Data Stores & Storage** | PostgreSQL URIs (`postgresql://...`), MongoDB connection strings (`mongodb+srv://...`), Redis auth tokens, MySQL credentials |
+| **VCS & Auth Tokens** | GitHub PATs (`ghp_*`, `github_pat_*`), GitHub OAuth secrets, GitLab tokens (`glpat-*`), npm publish tokens (`npm_*`) |
+| **Cryptographic Keys** | Private RSA, OpenSSH, PGP, and EC private key blocks, plus committed SSL/TLS certificates |
 
 ---
 
@@ -78,19 +52,28 @@ Secura guards repositories across cloud providers, payment processors, AI/LLM pl
 
 | Feature | Secura | Traditional Scanners |
 | :--- | :--- | :--- |
-| **Scan Latency** | **< 50ms** In-Memory AST (`< 1.2s` avg gate check) | 5 to 12 minutes (heavy CI runner queue & build wait) |
-| **Code Retention Policy** | **0%** (Inspected in-memory, never persisted) | Clones full repository onto third-party vendor disks |
-| **Test Mock Handling** | **Shannon Entropy + AST** (Zero false positives) | Spams pull requests with false alerts on test fixtures |
-| **PR Gate Enforcement** | Native GitHub Check Run merge lock & auto-unblock | Passive email alerts or ignored external dashboards |
-| **Setup Friction** | **30-Second 1-Click GitHub App** (Zero YAML) | Requires custom Docker images, YAML workflows, and CI secrets |
+| **Scan Latency** | `< 50ms` In-Memory AST (`< 1.2s` average gate check) | 5 to 12 minutes (heavy CI runner wait) |
+| **Code Retention Policy** | **0%** (inspected ephemerally in volatile memory) | Clones full repository to vendor disk |
+| **Secret Detection & Redaction** | 100+ provider detectors + SHA-256 / visual masking | Generic regex that leaks tokens in logs |
+| **SAST Accuracy** | AST injection checks + safe parameter validation | Noisy regex flagging static queries & mocks |
+| **Duplicate-Code Intelligence** | Rabin-Karp token hashing (strips boilerplate) | Blind diff matching or unsupported |
+| **Pull Request Integration** | Check Runs + single updating summary + inline reviews | Comment spam on every rescan |
+| **Merge Policy Gating** | 3-tier conclusion + confidence filter | Binary pass/fail without confidence weighting |
+| **Setup Friction** | 30-second 1-click GitHub App (zero YAML required) | Custom Dockerfiles, CI YAML & secret config |
 
 ---
 
-## Getting Started
+## Zero-Trust Architecture & Compliance
 
-1. Visit the official **[Secura Security Scanner GitHub App](https://github.com/apps/secura-security-scanner)** page (or sign in via **[secura.ink](https://secura.ink)**).
-2. Click **Install** and grant access to **All repositories** or **Only select repositories** (supports both public and private repos).
-3. Open or update any pull request—Secura will immediately begin protecting your codebase with automated pre-merge security gates.
+Built to align with **OWASP A02 (Cryptographic Failures)**, **CWE-798 (Hard-coded Secrets)**, **SOC 2**, and **ISO 27001** data masking controls:
+
+- **100% In-Memory Analysis:** Diffs stream ephemerally into volatile memory over **TLS 1.3**, execute in milliseconds, and vanish immediately upon completion. Source code is never written to disk or used to train machine learning models.
+- **Least-Privilege GitHub App Scopes:**
+  - `Pull requests (Read & Write)` — Publish check runs and inline line-level reviews.
+  - `Contents (Read)` — Inspect modified diff lines in open PRs.
+  - `Metadata (Read)` — Resolve repository names and commit SHAs.
+- **Strictly Excluded Permissions:** No write access to source code or branches, no access to commit history beyond PR diffs, no organization/user admin access, and no access to repository secrets or deployment environments.
+- **1-Click Control:** Enable per-repository or account-wide and uninstall anytime via GitHub Settings with zero orphaned tokens.
 
 ---
 
@@ -113,6 +96,14 @@ Secura is built from the ground up to satisfy strict DevSecOps and enterprise co
   Roughly 30 seconds. There are no `.yml` workflow files to configure, no CLI binaries to maintain, and no CI runner minutes consumed.
 - **Is Secura free for individual developers and open-source?**
   Yes—Secura offers free protection for both public and private repositories so individual developers and teams can start securing PRs immediately.
+
+---
+
+## Getting Started
+
+1. Visit the official **[Secura Security Scanner GitHub App](https://github.com/apps/secura-security-scanner)** page (or sign in via **[secura.ink](https://secura.ink)**).
+2. Click **Install** and grant access to **All repositories** or **Only select repositories** (supports both public and private repos).
+3. Open or update any pull request—Secura will immediately begin protecting your codebase with automated pre-merge security gates.
 
 ---
 
