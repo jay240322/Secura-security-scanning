@@ -24,6 +24,13 @@
 
 ---
 
+## System Architecture
+Below is the high-level architecture for **SECURA**, designed to be highly scalable, secure, and asynchronous. 
+
+<img width="1376" height="768" alt="secura_system_design" src="https://github.com/user-attachments/assets/32f4301d-94c1-4406-9509-0485baebe80c" />
+
+---
+
 ## Key Capabilities
 
 - **100+ High-Entropy Secret Signatures:** Combines Shannon entropy scoring with provider-specific validation across payment gateways, cloud infrastructure, LLM APIs, databases, VCS tokens, and private cryptographic keys—while ignoring test mocks and documentation placeholders.
